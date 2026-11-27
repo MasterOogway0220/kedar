@@ -17,6 +17,7 @@
     "@astrojs/node": "^11.1.14",
     "@astrojs/react": "^7.1.9",
     "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/vercel": "^11.0.22",
     "@fontsource-variable/inter-tight": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "astro": "^7.4.13",
@@ -38,5 +39,10 @@
     "@types/sanitize-html": "^2.16.2",
     "axe-core": "^4.14.1",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "@vercel/routing-utils": {
+      "path-to-regexp": "6.3.0"
+    }
   }
 }

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "redirects": [
+    {
+      "source": "/blog-detail.html",
+      "has": [{ "type": "query", "key": "id", "value": "(?<id>[\\w-]{1,24})" }],
+      "destination": "/articles/:id",
+      "permanent": true
+    },
+    {
+      "source": "/blog-detail.html",
+      "destination": "/articles",
+      "permanent": true
+    },
+    {
+      "source": "/1.Investor%20Charter.pdf",
+      "destination": "/docs/investor-charter.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/Investor%20complaints%20data%20for%20RA.pdf",
+      "destination": "/docs/investor-complaints.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/MITC%20FORMAT.pdf",
+      "destination": "/docs/mitc.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/TERMS%20&%20CONDITIONS%20.pdf",
+      "destination": "/docs/terms-and-conditions.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/admin/:file(.*\\.php)",
+      "destination": "/admin",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains"
+        },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=()"
+        }
+      ]
+    },
+    {
+      "source": "/admin",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    }
+  ]
+}

@@ -9,3 +9,4 @@ dist/
 # original site: holds a live API key and admin password, never commit
 /files/
 deploy/kedar-site/
+.vercel/

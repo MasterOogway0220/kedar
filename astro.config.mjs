@@ -3,12 +3,13 @@ import { defineConfig, envField } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import react from "@astrojs/react";
 import node from "@astrojs/node";
+import vercel from "@astrojs/vercel";
 
 export default defineConfig({
   site: "https://kedaroak.in",
   trailingSlash: "never",
   output: "static", // pages are built ahead; articles, admin and /api opt out with prerender = false
-  adapter: node({ mode: "standalone" }),
+  adapter: process.env.VERCEL ? vercel() : node({ mode: "standalone" }), // Vercel sets VERCEL itself; Hostinger runs the plain Node server
   integrations: [react(), sitemap({ filter: (p) => !p.includes("/admin") })],
   // BUNDLE=1 makes a server that needs no node_modules (deploy/kedar-site.zip). sharp is only used while building.
   ...(process.env.BUNDLE
