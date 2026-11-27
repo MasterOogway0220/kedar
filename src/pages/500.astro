@@ -1,0 +1,16 @@
+---
+// Shown when a page fails on the server. It names the kind of error (never its message, which can hold details) so a fault can be traced from the page alone.
+import Base from '../layouts/Base.astro';
+interface Props { error?: unknown }
+const e = Astro.props.error as { name?: string; code?: string } | undefined;
+const kind = [e?.name, e?.code].filter((x) => typeof x === 'string' && /^[\w.-]{1,60}$/.test(x)).join(' · ') || 'Unknown';
+---
+<Base title="Something went wrong | Kedar D. Oak" description="A server error." noindex>
+  <section class="lost">
+    <p class="label label--light">500/ Server error</p>
+    <h1 class="lost__t">Something went wrong on our side.</h1>
+    <p>Please try again in a minute. If it keeps happening, call +91 98207 69466.</p>
+    <p class="label label--light">Error: {kind}</p>
+    <div class="hero__cta"><a class="btn btn--white" href="/">Go to the home page</a></div>
+  </section>
+</Base>
