@@ -11,8 +11,8 @@ export default defineConfig({
   output: "static", // pages are built ahead; articles, admin and /api opt out with prerender = false
   adapter: process.env.VERCEL ? vercel() : node({ mode: "standalone" }), // Vercel sets VERCEL itself; Hostinger runs the plain Node server
   integrations: [react(), sitemap({ filter: (p) => !p.includes("/admin") })],
-  // BUNDLE=1 makes a server that needs no node_modules (deploy/kedar-site.zip). sharp is only used while building.
-  ...(process.env.BUNDLE
+  // BUNDLE=1 (Hostinger ZIP) and Vercel: every package goes inside the server code. Vercel needs this: its runtime cannot require() an ES module, which sanitize-html does with htmlparser2. sharp is only used while building.
+  ...(process.env.BUNDLE || process.env.VERCEL
     ? { vite: { ssr: { noExternal: true, external: ["sharp"] } } }
     : {}),
   redirects: {
