@@ -1,0 +1,111 @@
+/* Styles that the scroll and pointer effects in src/lib/motion.ts drive. Everything reads fine with motion off. */
+
+/* reading progress under the chapter strip */
+.chapters__progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  background: var(--blue-soft);
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+}
+
+/* hero chart: candles lift near the pointer, the whole chart tilts towards it */
+.hero {
+  perspective: 1400px;
+}
+.hero__chart {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.hero__chart.live .candle {
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.35s;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.hero__chart .candle.near {
+  transform: translateY(-6%) scaleY(1.12);
+}
+.hero__chart .candle.near line,
+.hero__chart .candle.near rect {
+  stroke-width: 2.4;
+}
+.hero__chart .cursor {
+  stroke: #fff;
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  opacity: 0;
+  transition: opacity 0.3s;
+  vector-effect: non-scaling-stroke;
+}
+.hero__chart:hover .cursor {
+  opacity: 0.7;
+}
+
+/* 02 expertise: each line fills from outline to solid as it crosses the screen */
+html.motion .rows__t {
+  color: transparent;
+  background: linear-gradient(
+      90deg,
+      #fff 0 50%,
+      rgb(255 255 255 / 0.22) 50% 100%
+    )
+    100% 0 / 200% 100% no-repeat;
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+html.motion .rows li:hover .rows__t {
+  background-image: linear-gradient(
+    90deg,
+    var(--blue-soft) 0 50%,
+    rgb(255 255 255 / 0.22) 50% 100%
+  );
+}
+
+/* 04 philosophy: words light up one by one */
+html.motion .statement .w {
+  opacity: 0.2;
+}
+
+/* 05 cards: a soft light follows the pointer */
+[data-spot] {
+  position: relative;
+  isolation: isolate;
+}
+[data-spot]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.4s;
+  background: radial-gradient(
+    28rem circle at var(--mx, 50%) var(--my, 50%),
+    rgb(42 59 255 / 0.35),
+    transparent 60%
+  );
+}
+[data-spot]:hover::before {
+  opacity: 1;
+}
+
+/* buttons that lean towards the pointer */
+[data-magnetic] .btn {
+  will-change: transform;
+}
+
+/* article images wipe in */
+html.motion .post img {
+  clip-path: inset(0 0 var(--wipe, 0%) 0);
+}
+
+html:not(.motion) .chapters__progress {
+  display: none;
+}
+
+/* the service cards slide in from beyond the edges */
+#services { overflow-x: clip; }

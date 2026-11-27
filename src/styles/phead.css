@@ -1,0 +1,135 @@
+/* Inner page header (src/components/PageHead.astro). */
+.phead {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: clamp(26rem, 62svh, 40rem);
+  /* a faint grid over the blue, 40px squares */
+  background:
+    linear-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgb(255 255 255 / 0.12) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--blue);
+  color: #fff;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* top: breadcrumb left, page number right, on a hairline */
+.phead__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem var(--pad);
+  border-bottom: 1px solid rgb(255 255 255 / 0.25);
+}
+.phead__meta ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.phead__meta li + li::before {
+  content: "/";
+  margin-right: 0.4rem;
+  opacity: 0.7;
+}
+.phead__meta a {
+  text-decoration: none;
+}
+.phead__meta a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.phead__meta [aria-current] {
+  max-width: 40ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* middle: title and lead on the left, the big outlined number on the right */
+.phead__body {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title num" "lead num";
+  align-items: end;
+  align-content: end; /* title and lead stay together at the bottom of the band */
+  column-gap: 2rem;
+  padding: clamp(2rem, 5vw, 4rem) var(--pad) clamp(3rem, 7vw, 5.5rem);
+}
+.phead__title {
+  grid-area: title;
+  font: 600 clamp(2.5rem, 7vw, 6.5rem)/0.95 var(--sans);
+  letter-spacing: -0.05em;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+.phead__lead {
+  grid-area: lead;
+  max-width: 44ch;
+  margin-top: 1.5rem;
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  color: rgb(255 255 255 / 0.92);
+}
+.phead__num {
+  grid-area: num;
+  align-self: start;
+  font: 400 clamp(6rem, 17vw, 15rem)/0.8 var(--mono);
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.6);
+}
+
+/* bottom: facts on a dark strip */
+.phead__facts {
+  display: flex;
+  flex-wrap: wrap;
+  background: var(--ink);
+  border-top: 1px solid var(--line-d);
+}
+.phead__facts li {
+  padding: 0.95rem var(--pad) 0.95rem 0;
+  margin-left: var(--pad);
+  font: 500 0.75rem/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.phead__facts li + li {
+  margin-left: 0;
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--line-d);
+}
+
+@media (max-width: 760px) {
+  .phead__body { padding-bottom: 3rem; }
+  .phead {
+    min-height: 0;
+  }
+  .phead__body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "num" "title" "lead";
+  }
+  .phead__num {
+    font-size: clamp(4.5rem, 24vw, 7rem);
+    margin-bottom: 0.75rem;
+  }
+  .phead__meta > p {
+    display: none;
+  }
+  .phead__facts li,
+  .phead__facts li + li {
+    margin: 0;
+    padding: 0.8rem var(--pad);
+    border-left: 0;
+    width: 100%;
+    border-top: 1px solid var(--line-d);
+  }
+  .phead__facts li:first-child {
+    border-top: 0;
+  }
+}
+
+/* the big number is taller than title + lead: keep those two touching */
+.phead__title { align-self: end; }
+.phead__lead { align-self: start; }

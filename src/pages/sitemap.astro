@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { DOCS } from '../config/site';
+
+const GROUPS = [
+  { title: 'Main pages', items: [
+    { href: '/', label: 'Home', text: 'About Kedar Oak, strengths, portfolio review, investor education, investment philosophy' },
+    { href: '/articles', label: 'Articles', text: 'Research articles and market insights' },
+    { href: '/gallery', label: 'Gallery', text: 'Photos of talks, workshops and events' },
+    { href: '/contact', label: 'Connect', text: 'Contact form, phone, email and social media' },
+  ] },
+  { title: 'Compliance documents', items: DOCS.map((d) => ({ href: d.href, label: d.label, text: 'PDF, opens in a new tab', file: true })) },
+  { title: 'Other pages', items: [
+    { href: '/accessibility', label: 'Accessibility statement', text: 'Our accessibility commitment and conformance details' },
+    { href: '/sitemap', label: 'Sitemap', text: 'This page: every page on the site' },
+  ] },
+];
+---
+<Base title="Sitemap | Kedar D. Oak" description="Every page on kedaroak.in in one list.">
+  <PageHead index="05" title="Sitemap" lead="Every page on this site, in one list." facts={GROUPS.map((g) => `${g.items.length} ${g.title.toLowerCase()}`)} />
+  <section class="sec sec--paper">
+    <div class="map">
+      {GROUPS.map((g, i) => (
+        <section aria-labelledby={`map-${i}`} data-rise>
+          <h2 id={`map-${i}`} class="label">{String(i + 1).padStart(2, '0')}/ {g.title}</h2>
+          <ul>{g.items.map((x) => (
+            <li><a href={x.href} target={'file' in x ? '_blank' : undefined} rel={'file' in x ? 'noopener' : undefined}><span class="map__t">{x.label}</span><span class="map__d">{x.text}</span></a></li>
+          ))}</ul>
+        </section>
+      ))}
+    </div>
+  </section>
+</Base>

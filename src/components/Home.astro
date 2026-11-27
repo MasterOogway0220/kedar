@@ -1,0 +1,174 @@
+---
+// The home page content.
+import { day, imageUrl, listArticles } from '../lib/articles';
+import { store } from '../lib/store';
+import { CLIENTS, PHILOSOPHY, SERVICES, SITE, STATS, STRENGTHS, split } from '../config/site';
+
+const CHAPTERS = [
+  { id: 'about', label: 'About' },
+  { id: 'expertise', label: 'Expertise' },
+  { id: 'services', label: 'Services' },
+  { id: 'philosophy', label: 'Philosophy' },
+  { id: 'clients', label: 'Who I work with' },
+  { id: 'articles', label: 'Articles' },
+];
+const n = (i: number) => String(i + 1).padStart(2, '0');
+const letter = (i: number) => String.fromCharCode(65 + i);
+const roman = ['i', 'ii', 'iii', 'iv'];
+
+const latest = (await listArticles(store())).slice(0, 3);
+
+// Hero chart: a seeded random walk, so the drawing is the same on every build.
+let seed = 7, price = 52;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const candles = Array.from({ length: 26 }, (_, i) => {
+  const open = price;
+  price = Math.max(14, Math.min(92, price + (rand() - 0.42) * 11));
+  const hi = Math.max(open, price) + rand() * 6, lo = Math.min(open, price) - rand() * 6;
+  return { x: 20 + i * 22, open, close: price, hi, lo };
+});
+const min = Math.min(...candles.map((c) => c.lo)), max = Math.max(...candles.map((c) => c.hi));
+const y = (v: number) => 390 - ((v - min) / (max - min)) * 360; // fit the walk to the drawing
+const path = candles.map((c, i) => `${i ? 'L' : 'M'}${c.x + 7} ${y(c.close).toFixed(1)}`).join(' ');
+const TICKER = [`SEBI Reg. ${SITE.reg}`, '21+ years in the markets', 'Equity strategy', 'Portfolio review', 'Investor education', '2K+ satisfied customers', 'No conflict of interest'];
+---
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <p class="label label--light">{SITE.role} / {SITE.reg}</p>
+        <h1 id="hero-title" class="hero__title" data-split>Unbiased.<br />Research-driven.<br />Market-wise.</h1>
+        <p class="hero__lead" data-rise>Disciplined equity insights, portfolio strategies, and investor education to help you grow wealth responsibly.</p>
+        <div class="hero__cta" data-rise data-magnetic>
+          <a class="btn btn--white" href="/contact">Connect with Kedar</a>
+          <a class="btn btn--line" href="#about">Scroll to explore</a>
+        </div>
+      </div>
+      <svg class="hero__chart" viewBox="0 0 600 420" aria-hidden="true">
+        <defs>
+          <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" /></pattern>
+        </defs>
+        <g class="grid">{Array.from({ length: 11 }, (_, i) => <line x1="0" x2="600" y1={i * 40 + 10} y2={i * 40 + 10} />)}{Array.from({ length: 16 }, (_, i) => <line y1="0" y2="420" x1={i * 40} x2={i * 40} />)}</g>
+        {candles.map((c) => (
+          <g class:list={['candle', c.close >= c.open ? 'up' : 'down']}>
+            <line x1={c.x + 7} x2={c.x + 7} y1={y(c.hi)} y2={y(c.lo)} />
+            <rect x={c.x} width="14" y={y(Math.max(c.open, c.close))} height={Math.max(2, Math.abs(y(c.open) - y(c.close)))} />
+          </g>
+        ))}
+        <path class="trend" d={path} />
+        <line class="cursor" x1="0" x2="0" y1="0" y2="420" />
+      </svg>
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker__run">{[0, 1].map(() => <span>{TICKER.map((t) => <span>{t}<b>✦</b></span>)}</span>)}</div>
+      </div>
+    </section>
+  
+    <nav class="chapters" aria-label="On this page">
+      <span class="chapters__progress" aria-hidden="true"></span>
+      <ul>{CHAPTERS.map((c, i) => <li><a href={`#${c.id}`}>{n(i)}.{c.label}</a></li>)}</ul>
+    </nav>
+  
+    <section id="about" class="sec sec--paper" aria-labelledby="about-title">
+      <div class="sec__head">
+        <p class="num" aria-hidden="true">01/</p>
+        <h2 id="about-title" class="title" data-split>About Kedar D. Oak</h2>
+        <p class="sub">Research Analyst | Equity Strategist | Market Educator</p>
+      </div>
+      <div class="about">
+        <figure class="portrait" data-rise>
+          <div class="portrait__img">
+            <img src="/assets/img/kedar.webp" alt="Kedar D. Oak speaking at a public event" width="480" height="471" loading="lazy" decoding="async" />{/* a plain file: this page is rendered per visit, and the live server has no image resizer */}
+          </div>
+          <figcaption><span class="caps">Kedar D. Oak</span><span class="label label--light">SEBI Reg. No. {SITE.reg}</span></figcaption>
+        </figure>
+        <div class="about__text">
+          <p class="pull" data-rise>Beyond stock tips: clarity, conviction, and continuous learning for investors at all levels.</p>
+          <p data-rise>With more than 21 years of hands-on experience in financial markets, Kedar Oak has built a reputation for delivering unbiased, research-driven stock insights to help everyday investors grow their wealth confidently and responsibly. As a SEBI-registered Research Analyst, his approach combines technical precision, fundamental discipline, and risk-aware strategies, tailored to India’s ever-evolving market landscape.</p>
+          <p data-rise>Rooted in transparency, ethics, and a passion for empowering others, Kedar goes beyond stock tips. He delivers clarity, conviction, and continuous learning to investors at all levels.</p>
+          <dl class="stats">{STATS.map((s) => <div data-rise><dt>{s.label}</dt><dd data-count={s.value}>{s.value}</dd></div>)}</dl>
+        </div>
+      </div>
+    </section>
+  
+    <section id="expertise" class="sec sec--ink" aria-labelledby="expertise-title">
+      <div class="sec__head">
+        <p class="num" aria-hidden="true">02/</p>
+        <h2 id="expertise-title" class="title" data-split>My strengths and expertise</h2>
+      </div>
+      <ol class="rows">
+        {STRENGTHS.map((s, i) => <li data-rise><span class="label">02/{letter(i)}</span><span class="rows__t">{s}</span></li>)}
+      </ol>
+    </section>
+  
+    <section id="services" class="sec sec--paper" aria-labelledby="services-title">
+      <div class="sec__head">
+        <p class="num" aria-hidden="true">03/</p>
+        <h2 id="services-title" class="title" data-split>How I help investors</h2>
+      </div>
+      <div class="cards cards--2">
+        {SERVICES.map((s, i) => (
+          <article class:list={['card', { 'card--blue': i === 0 }]} data-rise>
+            <p class="label">03/{letter(i)}</p>
+            <h3>{s.title}</h3>
+            <p>{s.intro}</p>
+            <ul class="ticks">{s.points.map((p) => <li>{p}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </section>
+  
+    <section id="philosophy" class="sec sec--blue" aria-labelledby="philosophy-title">
+      <div class="sec__head">
+        <p class="num" aria-hidden="true">04/</p>
+        <h2 id="philosophy-title" class="label label--light">My investment philosophy</h2>
+      </div>
+      <p class="statement" data-words>{PHILOSOPHY.quote}</p>
+      <div class="philo">
+        <p data-rise>{PHILOSOPHY.text}</p>
+        <ol>{PHILOSOPHY.points.map((p, i) => <li data-rise><span class="label label--light">{roman[i]}.</span>{p}</li>)}</ol>
+      </div>
+    </section>
+  
+    <section id="clients" class="sec sec--ink" aria-labelledby="clients-title">
+      <div class="sec__head">
+        <p class="num" aria-hidden="true">05/</p>
+        <h2 id="clients-title" class="title" data-split>Who I work with</h2>
+      </div>
+      <div class="cards cards--4">
+        {CLIENTS.map((c, i) => (
+          <article class="card card--dark" data-rise data-spot>
+            <p class="label">05/{letter(i)}</p>
+            <h3>{c.title}</h3>
+            <p>{c.text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  
+    <section id="articles" class="sec sec--paper" aria-labelledby="articles-title">
+      <div class="sec__head sec__head--row">
+        <div>
+          <p class="num" aria-hidden="true">06/</p>
+          <h2 id="articles-title" class="title" data-split>Latest articles</h2>
+        </div>
+        <a class="more" href="/articles">All articles <span aria-hidden="true">›</span></a>
+      </div>
+      <div class="cards cards--3">
+        {latest.map((a, i) => (
+          <article class="post" data-rise>
+            <img src={imageUrl(a.image)} alt="" width="640" height="480" loading="lazy" decoding="async" />
+            <p class="label">06/{letter(i)} · <time datetime={a.date}>{day(a.date)}</time></p>
+            <h3><a href={`/articles/${a.id}`}>{a.title}</a></h3>
+            <p>{a.excerpt}</p>
+            <span class="more" aria-hidden="true">Read more ›</span>
+          </article>
+        ))}
+      </div>
+    </section>
+  
+    <section class="close" aria-labelledby="close-title">
+      <p class="label label--light">07/ Connect</p>
+      <h2 id="close-title" class="close__title" data-split>Let’s talk about your portfolio.</h2>
+      <div class="close__cta" data-rise data-magnetic>
+        <a class="btn btn--white" href="/contact">Send a message</a>
+        <a class="btn btn--line" href={`tel:+91${SITE.phone}`}>Call +91 {split(SITE.phone)}</a>
+      </div>
+    </section>

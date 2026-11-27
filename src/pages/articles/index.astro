@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { day, imageUrl, listArticles } from '../../lib/articles';
+import { store } from '../../lib/store';
+export const prerender = false; // new articles from the admin panel appear at once
+
+const PER = 12;
+const all = await listArticles(store());
+const pages = Math.max(1, Math.ceil(all.length / PER));
+const page = Number(Astro.url.searchParams.get('page') ?? 1);
+if (!Number.isInteger(page) || page < 1 || page > pages) return Astro.redirect('/articles', 302);
+const shown = all.slice((page - 1) * PER, page * PER);
+const link = (p: number) => (p === 1 ? '/articles' : `/articles?page=${p}`);
+Astro.response.headers.set('Cache-Control', 'public, max-age=60');
+---
+<Base title={page > 1 ? `Articles, page ${page} | Kedar D. Oak` : 'Articles | Kedar D. Oak, SEBI-Registered Research Analyst'} description="Market articles and investor education by Kedar D. Oak, SEBI-Registered Research Analyst (INH000001055).">
+  <PageHead index="01" title="Articles" facts={[`${all.length} articles`, ...(all[0] ? [`Latest ${day(all[0].date)}`] : []), `Page ${page} of ${pages}`]} lead={`${all.length} articles on markets, stocks and investing.`} />
+  <section class="sec sec--paper">
+    {shown.length === 0 ? <p class="empty">No articles yet. Please check back soon.</p> : (
+      <div class="cards cards--3 posts">
+        {shown.map((a, i) => (
+          <article class="post" data-rise>
+            {a.image ? <img src={imageUrl(a.image)} alt="" width="640" height="480" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" /> : <div class="post__blank" aria-hidden="true">KO</div>}
+            <p class="label">{String((page - 1) * PER + i + 1).padStart(2, '0')}/ · <time datetime={a.date}>{day(a.date)}</time></p>
+            <h2 class="post__t"><a href={`/articles/${a.id}`}>{a.title}</a></h2>
+            <p>{a.excerpt}</p>
+            <span class="more" aria-hidden="true">Read more ›</span>
+          </article>
+        ))}
+      </div>
+    )}
+    {pages > 1 && (
+      <nav class="pager" aria-label="Pages">
+        {page > 1 ? <a class="btn btn--ink" href={link(page - 1)} rel="prev">‹ Newer</a> : <span />}
+        <ol>{Array.from({ length: pages }, (_, k) => <li><a href={link(k + 1)} aria-current={k + 1 === page ? 'page' : undefined}>{String(k + 1).padStart(2, '0')}</a></li>)}</ol>
+        {page < pages ? <a class="btn btn--ink" href={link(page + 1)} rel="next">Older ›</a> : <span />}
+      </nav>
+    )}
+  </section>
+</Base>

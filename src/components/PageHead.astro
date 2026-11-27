@@ -1,0 +1,29 @@
+---
+// Opens every inner page: breadcrumb and page number, the title beside a big outlined number on a faint grid, and a strip of facts.
+interface Props {
+  index: string; // the page's number, e.g. '01'
+  title: string;
+  lead?: string;
+  crumbs?: { href: string; label: string }[];
+  facts?: string[];
+}
+const { index, title, lead, crumbs = [], facts = [] } = Astro.props;
+const TOTAL = '05';
+const short = title.length > 44 ? title.slice(0, 44) + '…' : title;
+---
+<header class="phead">
+  <div class="phead__meta label label--light">
+    <nav aria-label="Breadcrumb">
+      <ol><li><a href="/">Home</a></li>{crumbs.map((c) => <li><a href={c.href}>{c.label}</a></li>)}<li aria-current="page">{short}</li></ol>
+    </nav>
+    <p aria-hidden="true">{index} / {TOTAL}</p>
+  </div>
+
+  <div class="phead__body">
+    <h1 class="phead__title" data-split>{title}</h1>
+    <p class="phead__num" aria-hidden="true">{index}/</p>
+    {lead && <p class="phead__lead" data-rise>{lead}</p>}
+  </div>
+
+  {facts.length > 0 && <ul class="phead__facts">{facts.map((f) => <li>{f}</li>)}</ul>}
+</header>

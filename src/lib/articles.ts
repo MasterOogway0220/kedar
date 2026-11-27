@@ -1,0 +1,97 @@
+// Articles for the public pages: from the database when it is connected, otherwise the copy of the old site's list.
+import sanitize from "sanitize-html";
+import seed from "../data/articles.json" with { type: "json" };
+import type { Db } from "./admin";
+
+export interface Article {
+  id: string;
+  title: string;
+  author: string;
+  image: string;
+  excerpt: string;
+  content: string;
+  date: string;
+}
+
+/** The only HTML an article may hold. Runs on save and again before showing, so old content is covered too. */
+export const clean = (html: string): string =>
+  sanitize(html.replace(/&nbsp;| /g, " "), {
+    // pasted text often joins every word with a no-break space, so lines never wrap
+    allowedTags: [
+      "h2",
+      "h3",
+      "h4",
+      "p",
+      "br",
+      "strong",
+      "b",
+      "em",
+      "i",
+      "u",
+      "s",
+      "a",
+      "ul",
+      "ol",
+      "li",
+      "blockquote",
+      "table",
+      "thead",
+      "tbody",
+      "tr",
+      "th",
+      "td",
+    ],
+    allowedAttributes: { a: ["href", "rel", "target"] }, // rel and target are always set below
+    allowedSchemes: ["https", "http", "mailto", "tel"],
+    transformTags: {
+      h1: "h2",
+      a: (_t, attrs) => ({
+        tagName: "a",
+        attribs: { ...attrs, rel: "noopener nofollow", target: "_blank" },
+      }),
+    },
+    nonTextTags: ["style", "script", "textarea", "option", "noscript"],
+  });
+
+const fromSeed = (): Article[] =>
+  [...seed.blogs].sort(
+    (a, b) =>
+      b.date.localeCompare(a.date) ||
+      Number(b.id.slice(4)) - Number(a.id.slice(4)),
+  );
+
+/** An image path is either a file of the old site or an uploaded image served from the database. */
+export const imageUrl = (p: string): string =>
+  p.startsWith("/") ? p : "/" + p;
+
+export async function listArticles(
+  db: Db | null,
+): Promise<Omit<Article, "content">[]> {
+  if (!db) return fromSeed().map(({ content: _c, ...a }) => a);
+  return db.q<Omit<Article, "content">>(
+    "SELECT id, title, author, image, excerpt, DATE_FORMAT(date, '%Y-%m-%d') AS date FROM articles WHERE deleted_at IS NULL ORDER BY date DESC, num DESC",
+  );
+}
+
+export async function getArticle(
+  db: Db | null,
+  id: string,
+): Promise<Article | undefined> {
+  if (!/^[\w-]{1,24}$/.test(id)) return undefined;
+  const a = db
+    ? (
+        await db.q<Article>(
+          "SELECT id, title, author, image, excerpt, content, DATE_FORMAT(date, '%Y-%m-%d') AS date FROM articles WHERE id = ? AND deleted_at IS NULL",
+          [id],
+        )
+      )[0]
+    : fromSeed().find((x) => x.id === id);
+  return a && { ...a, content: clean(a.content) };
+}
+
+export const day = (d: string): string =>
+  new Date(d + "T00:00:00").toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });

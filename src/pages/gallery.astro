@@ -1,0 +1,77 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/gallery/*', { eager: true });
+const ALT: Record<string, string> = {
+  '1.png': 'Panel discussion on stage at a financial awareness event',
+  '10.png': 'Speakers and hosts together on stage at an NSDL investor event',
+  '11.png': 'Kedar Oak with a colleague at an event',
+  '12.png': 'Kedar Oak speaking at a podium at a public programme',
+  '13.png': 'Collage of newspaper articles and event moments',
+  '5.png': 'Speaking with a microphone on stage at a seminar',
+  '6.png': 'Greeting guests at an outdoor event',
+  '9.png': 'Kedar Oak addressing an audience with a microphone',
+  'picture_1.jpg': 'Being welcomed with a bouquet at a meeting',
+  'picture_2.jpg': 'Addressing uniformed cadets in a hall',
+  'picture_3.jpg': 'Talk to a group of cadets seated on the floor',
+  'picture_4.jpg': 'Receiving a memento from a uniformed officer',
+  'picture_5.jpg': 'Full hall at an investor awareness session',
+  'picture_6.jpg': 'Discussion around a long meeting table',
+  'picture_7.jpg': 'Speaking to a large seated audience',
+};
+const ORDER = ['12.png', '10.png', '1.png', '5.png', '9.png', '13.png', 'picture_7.jpg', 'picture_5.jpg', 'picture_2.jpg', 'picture_4.jpg', 'picture_3.jpg', 'picture_6.jpg', 'picture_1.jpg', '6.png', '11.png'];
+const photos = ORDER.map((name) => ({ name, img: files[`../assets/gallery/${name}`]!.default, alt: ALT[name]! }));
+---
+<Base title="Gallery | Kedar D. Oak" description="Photos of talks, investor awareness sessions and events with Kedar D. Oak, SEBI-Registered Research Analyst.">
+  <PageHead index="02" facts={[`${photos.length} photos`, "Select a photo to enlarge"]} title="Gallery" lead="Talks, workshops and investor awareness sessions." />
+  <section class="sec sec--paper">
+    <ul class="shots">
+      {photos.map((p, i) => (
+        <li class:list={['shots__item', { 'shots__item--wide': i % 5 === 0 }]} data-rise>
+          <button type="button" class="shots__open" data-index={i} aria-label={`Open photo: ${p.alt}`}>
+            <Image src={p.img} alt="" widths={[480, 800]} sizes="(min-width: 900px) 33vw, 100vw" loading={i < 4 ? 'eager' : 'lazy'} />
+          </button>
+          <span class="label shots__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}/</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <dialog class="viewer" aria-label="Photo viewer">
+    <div class="viewer__bar">
+      <p class="label label--light" aria-live="polite"><span class="viewer__count"></span></p>
+      <button type="button" class="viewer__close btn btn--line">Close</button>
+    </div>
+    <figure>
+      {photos.map((p, i) => (
+        <Image src={p.img} alt={p.alt} widths={[1200, 1800]} sizes="90vw" loading="lazy" data-index={i} hidden />
+      ))}
+      <figcaption class="viewer__caption"></figcaption>
+    </figure>
+    <div class="viewer__nav">
+      <button type="button" class="btn btn--line" data-step="-1">‹ Previous</button>
+      <button type="button" class="btn btn--line" data-step="1">Next ›</button>
+    </div>
+  </dialog>
+</Base>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.viewer')!;
+  const imgs = [...dialog.querySelectorAll<HTMLImageElement>('figure img')];
+  const count = dialog.querySelector('.viewer__count')!, caption = dialog.querySelector('.viewer__caption')!;
+  let at = 0, opener: HTMLElement | null = null;
+  const show = (i: number) => {
+    at = (i + imgs.length) % imgs.length;
+    imgs.forEach((img, k) => (img.hidden = k !== at));
+    count.textContent = `Photo ${at + 1} of ${imgs.length}`;
+    caption.textContent = imgs[at]!.alt;
+  };
+  document.querySelectorAll<HTMLButtonElement>('.shots__open').forEach((b) =>
+    b.addEventListener('click', () => { opener = b; show(Number(b.dataset.index)); dialog.showModal(); }));
+  dialog.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => show(at + Number(b.dataset.step))));
+  dialog.querySelector('.viewer__close')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); });
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }); // click on the backdrop
+  dialog.addEventListener('close', () => opener?.focus());
+</script>

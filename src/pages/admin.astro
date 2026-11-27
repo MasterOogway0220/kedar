@@ -1,0 +1,25 @@
+---
+import '@fontsource-variable/inter-tight';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '../styles/admin.css';
+import AdminPanel from '../components/AdminPanel';
+export const prerender = false; // never cached; the panel asks the server who is signed in
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+---
+<!doctype html>
+<html lang="en-IN" class="admin-page">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Articles admin | Kedar D. Oak</title>
+  <link rel="icon" href="/favicon.png" type="image/png" />
+</head>
+<body>
+  <AdminPanel client:only="react"><main slot="fallback" class="wait"><p class="mono">Loading</p></main></AdminPanel>
+  <noscript><main class="wait"><p>The admin panel needs JavaScript.</p></main></noscript>
+</body>
+</html>

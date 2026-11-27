@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import Home from '../components/Home.astro';
+export const prerender = false; // the latest articles come from the admin panel
+Astro.response.headers.set('Cache-Control', 'public, max-age=60');
+---
+<Base title="Kedar D. Oak | SEBI-Registered Research Analyst" description="Kedar D. Oak, SEBI-Registered Research Analyst (INH000001055): unbiased, research-driven equity insights, portfolio review and investor education.">
+  <Home />
+</Base>

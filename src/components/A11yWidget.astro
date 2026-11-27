@@ -1,0 +1,46 @@
+<button type="button" class="a11y-widget-trigger" aria-label="Open accessibility settings" title="Accessibility Settings">
+<svg class="a11y-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm-1 6h2c2.21 0 4 .45 4 1v1h-3v10h-1v-5h-2v5H10V10H7V9c0-.55 1.79-1 4-1z"/></svg>
+</button>
+<div class="a11y-widget-overlay" id="a11y-overlay"></div>
+<div class="a11y-widget-panel" id="a11y-panel" role="dialog" aria-label="Accessibility Settings" aria-modal="true">
+<div class="a11y-panel-header">
+<h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm-1 6h2c2.21 0 4 .45 4 1v1h-3v10h-1v-5h-2v5H10V10H7V9c0-.55 1.79-1 4-1z"/></svg> Accessibility</h2>
+<button type="button" class="a11y-panel-close" aria-label="Close accessibility settings">&times;</button>
+</div>
+<div class="a11y-panel-body">
+<div class="a11y-section">
+<div class="a11y-section-title">Vision</div>
+<div class="a11y-font-control">
+<label>Font Size</label>
+<div class="a11y-font-btns">
+<button type="button" class="a11y-font-btn" data-size="1" aria-label="Default font size">A</button>
+<button type="button" class="a11y-font-btn" data-size="2" aria-label="Large font size">A</button>
+<button type="button" class="a11y-font-btn" data-size="3" aria-label="Larger font size">A</button>
+<button type="button" class="a11y-font-btn" data-size="4" aria-label="Largest font size">A</button>
+</div>
+</div>
+<div class="a11y-options-grid">
+<button type="button" class="a11y-option-btn" data-feature="high-contrast"><span class="a11y-opt-icon" aria-hidden="true">&#9681;</span><span>High Contrast</span></button>
+<button type="button" class="a11y-option-btn" data-feature="invert"><span class="a11y-opt-icon" aria-hidden="true">&#9789;</span><span>Invert Colors</span></button>
+<button type="button" class="a11y-option-btn" data-feature="grayscale"><span class="a11y-opt-icon" aria-hidden="true">&#9898;</span><span>Grayscale</span></button>
+<button type="button" class="a11y-option-btn" data-feature="low-saturation"><span>Low Saturation</span></button>
+<button type="button" class="a11y-option-btn" data-feature="hide-images"><span>Hide Images</span></button>
+<button type="button" class="a11y-option-btn" data-feature="dyslexia-font"><span class="a11y-opt-icon" aria-hidden="true">Aa</span><span>Dyslexia Font</span></button>
+</div>
+</div>
+<div class="a11y-section">
+<div class="a11y-section-title">Navigation &amp; Reading</div>
+<div class="a11y-options-grid">
+<button type="button" class="a11y-option-btn" data-feature="highlight-links"><span>Highlight Links</span></button>
+<button type="button" class="a11y-option-btn" data-feature="big-cursor"><span>Big Cursor</span></button>
+<button type="button" class="a11y-option-btn" data-feature="reading-guide"><span>Reading Guide</span></button>
+<button type="button" class="a11y-option-btn" data-feature="text-spacing"><span class="a11y-opt-icon" aria-hidden="true">&#8596;</span><span>Text Spacing</span></button>
+<button type="button" class="a11y-option-btn" data-feature="stop-animations"><span>Stop Animations</span></button>
+</div>
+</div>
+<div class="a11y-section">
+<button type="button" class="a11y-reset-btn">Reset All Settings</button>
+</div>
+</div>
+</div>
+<div class="a11y-reading-guide" id="a11y-reading-guide"></div>

@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { SITE, split } from '../config/site';
+
+const FEATURES = [
+  ['Skip navigation', 'A “Skip to main content” link is the first thing on every page, for keyboard and screen reader users.'],
+  ['Keyboard navigation', 'Every link, button, menu, form field and the photo viewer works with the keyboard. Menus and dialogs close with Escape and return focus to where you were.'],
+  ['Screen reader support', 'Pages use landmarks (header, navigation, main, footer), a logical heading order, labelled controls and live messages for form results.'],
+  ['Visible focus', 'A clear outline shows which element has keyboard focus.'],
+  ['Accessibility settings', 'The round button at the bottom right opens settings for text size, high contrast, inverted colours, grayscale, low saturation, hiding images, a dyslexia-friendly font, highlighted links, a big cursor, a reading guide, text spacing and stopping animations. Your choices are remembered on this device.'],
+  ['Zoom and reflow', 'Text can be zoomed to 200% and pages reflow to a single column on small screens without losing content.'],
+  ['Reduced motion', 'Scroll effects and animations are switched off when your device asks for reduced motion, or when you choose “Stop Animations”.'],
+  ['Alternative text', 'Meaningful images have descriptions; decorative images are hidden from screen readers.'],
+  ['Accessible forms', 'The contact form has visible labels, marks required fields, and announces errors next to the field they belong to.'],
+  ['Consistent navigation', 'Menus appear in the same place and order on every page, and every page has its own title.'],
+];
+const LIMITS = [
+  ['PDF documents', 'The Investor Charter, Investor Complaints data, MITC and Terms and Conditions are PDF files and may not be fully accessible to screen readers. If you need their content in another format, please contact us.'],
+  ['Articles as printed', 'Articles show the newspaper page as an image, with the full text below it. One older article is available only as the printed image; please contact us if you need its text.'],
+];
+---
+<Base title="Accessibility statement | Kedar D. Oak" description="Accessibility statement for kedaroak.in: standards, features, known limitations and how to ask for help.">
+  <PageHead index="04" facts={["WCAG 2.1 AA", "GIGW 3.0", "IS 17802"]} title="Accessibility statement" lead="This site should work for everyone, whatever device, ability or assistive technology you use." />
+  <section class="sec sec--paper doc">
+    <div class="doc__body prose">
+      <h2>Our commitment</h2>
+      <p>Kedar Oak Research Analyst (SEBI Reg. No.: {SITE.reg}), operated by Kesar Securities, is committed to digital accessibility for people with disabilities. We keep improving the experience for everyone and apply the relevant accessibility standards.</p>
+      <h2>Standards</h2>
+      <p>This website aims to conform to:</p>
+      <ul>
+        <li>WCAG 2.1 Level AA, the Web Content Accessibility Guidelines by W3C</li>
+        <li>GIGW 3.0, the Guidelines for Indian Government Websites</li>
+        <li>IS 17802, the Indian Standard for ICT Accessibility</li>
+      </ul>
+      <h2>Accessibility features</h2>
+      <dl class="doc__list">{FEATURES.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      <h2>Known limitations</h2>
+      <dl class="doc__list">{LIMITS.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      <h2>Feedback and contact</h2>
+      <p>If you meet a barrier or need content in another format, please contact us. We aim to respond within 5 business days and to resolve issues within 30 days.</p>
+      <ul>
+        <li>Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        <li>Phone: <a href={`tel:+91${SITE.phone}`}>+91 {split(SITE.phone)}</a></li>
+        <li>Contact form: <a href="/contact">Connect page</a></li>
+      </ul>
+      <h2>Deaf and hard-of-hearing users</h2>
+      <p>This website has no audio or video, so all information is available as text. For Indian Sign Language (ISL) users, these resources may help:</p>
+      <ul>
+        <li><a href="https://islrtc.nic.in" target="_blank" rel="noopener">Indian Sign Language Research and Training Centre (ISLRTC)</a>, the Government of India resource for ISL</li>
+        <li><a href="https://indiansignlanguage.org" target="_blank" rel="noopener">ISL Dictionary</a>, an online ISL dictionary and learning tool</li>
+      </ul>
+      <h2>Regulatory information</h2>
+      <ul>
+        <li>Entity: Kesar Securities</li>
+        <li>SEBI Registration No.: {SITE.reg}</li>
+        <li>SEBI circular: July 31, 2025, Accessibility for Regulated Entities</li>
+      </ul>
+      <h2>Assessment</h2>
+      <p>Method: self-evaluation against WCAG 2.1 AA and GIGW 3.0, with automated checks (axe) on every page. Last updated: November 2026.</p>
+    </div>
+  </section>
+</Base>

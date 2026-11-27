@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { day, getArticle, imageUrl, listArticles } from '../../lib/articles';
+import { store } from '../../lib/store';
+export const prerender = false;
+
+const db = store();
+const a = await getArticle(db, Astro.params.id ?? '');
+if (!a) return new Response(null, { status: 404 }); // Astro answers with the 404 page
+const all = await listArticles(db);
+const at = all.findIndex((x) => x.id === a.id);
+const newer = all[at - 1], older = all[at + 1];
+const words = a.content.replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length;
+const more = all.filter((x) => x.id !== a.id).slice(0, 3);
+Astro.response.headers.set('Cache-Control', 'public, max-age=60');
+const schema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: a.title, datePublished: a.date, author: { '@type': 'Person', name: a.author }, image: a.image ? new URL(imageUrl(a.image), Astro.site).href : undefined }).replace(/</g, '\u003c');
+---
+<Base title={`${a.title} | Kedar D. Oak`} description={a.excerpt.slice(0, 160)}>
+  <script is:inline type="application/ld+json" set:html={schema} />
+  <PageHead index="01" title={a.title} facts={[`By ${a.author}`, day(a.date), words ? `${Math.max(1, Math.round(words / 200))} min read` : "Printed page"]} crumbs={[{ href: '/articles', label: 'Articles' }]} />
+  <article class="sec sec--paper read">
+    {a.image && <figure class="read__img" data-rise><img src={imageUrl(a.image)} alt={`Article as printed: ${a.title}`} loading="eager" decoding="async" /></figure>}
+    <div class="read__body">
+      <p class="read__excerpt">{a.excerpt}</p>
+      <div class="prose" set:html={a.content} />
+      <p class="read__note">Investments in the securities market are subject to market risks. Read all the related documents carefully before investing.</p>
+      <nav class="read__nav" aria-label="More articles">
+        {newer ? <a href={`/articles/${newer.id}`}><span class="label">‹ Newer</span>{newer.title}</a> : <span />}
+        {older ? <a href={`/articles/${older.id}`}><span class="label">Older ›</span>{older.title}</a> : <span />}
+      </nav>
+    </div>
+  </article>
+  {more.length > 0 && (
+    <section class="sec sec--ink" aria-labelledby="more-title">
+      <div class="sec__head sec__head--row">
+        <h2 id="more-title" class="title">Keep reading</h2>
+        <a class="more" href="/articles">All articles <span aria-hidden="true">›</span></a>
+      </div>
+      <div class="cards cards--3">
+        {more.map((m) => (
+          <article class="post post--dark" data-rise>
+            {m.image ? <img src={imageUrl(m.image)} alt="" width="640" height="480" loading="lazy" decoding="async" /> : <div class="post__blank" aria-hidden="true">KO</div>}
+            <p class="label"><time datetime={m.date}>{day(m.date)}</time></p>
+            <h3 class="post__t"><a href={`/articles/${m.id}`}>{m.title}</a></h3>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+</Base>

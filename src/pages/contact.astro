@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { SITE, SOCIAL, split } from '../config/site';
+---
+<Base title="Connect | Kedar D. Oak, SEBI-Registered Research Analyst" description="Contact Kedar D. Oak, SEBI-Registered Research Analyst: phone, email or a message through the form.">
+  <PageHead index="03" facts={[`+91 ${split(SITE.phone)}`, SITE.email]} title="Connect with me" lead="Questions about research, portfolio review or a workshop? Send a message or call." />
+  <section class="sec sec--paper">
+    <div class="contact">
+      <div class="contact__reach">
+        <a class="reach" href={`tel:+91${SITE.phone}`} data-rise><span class="label">01/ Call</span><span class="reach__v">+91 {split(SITE.phone)}</span></a>
+        <a class="reach" href={`mailto:${SITE.email}`} data-rise><span class="label">02/ Email</span><span class="reach__v reach__v--mail">{SITE.email}</span></a>
+        <div class="reach" data-rise><span class="label">03/ Follow</span><ul class="reach__social">{SOCIAL.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}</ul></div>
+      </div>
+      <form class="form" action="/api/contact" method="post" novalidate data-rise>
+        <h2 class="form__t">Send a message</h2>
+        <p class="label">Fields marked * are required.</p>
+        <div class="form__f"><label for="c-name">Name *</label><input id="c-name" name="name" autocomplete="name" required minlength="2" maxlength="100" aria-describedby="c-name-err" /><p class="form__err" id="c-name-err"></p></div>
+        <div class="form__f"><label for="c-email">Email *</label><input id="c-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="c-email-err" /><p class="form__err" id="c-email-err"></p></div>
+        <div class="form__f"><label for="c-phone">Mobile (optional)</label><input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" aria-describedby="c-phone-err" /><p class="form__err" id="c-phone-err"></p></div>
+        <div class="form__f"><label for="c-message">Message *</label><textarea id="c-message" name="message" rows="6" required minlength="10" maxlength="2000" aria-describedby="c-message-err"></textarea><p class="form__err" id="c-message-err"></p></div>
+        <div class="form__hp" aria-hidden="true"><label for="c-company">Company</label><input id="c-company" name="company" tabindex="-1" autocomplete="off" /></div>
+        <button class="btn btn--blue" type="submit">Send message</button>
+        <p class="form__status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.form')!;
+  const status = form.querySelector<HTMLElement>('.form__status')!;
+  const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const clear = () => {
+    form.querySelectorAll('.form__err').forEach((p) => (p.textContent = ''));
+    form.querySelectorAll('[aria-invalid]').forEach((f) => f.removeAttribute('aria-invalid'));
+  };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (button.disabled) return;
+    clear();
+    status.textContent = 'Sending…';
+    status.dataset.kind = '';
+    button.disabled = true;
+    try {
+      const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      const d = (await r.json().catch(() => ({}))) as { success?: boolean; message?: string; field?: string };
+      if (r.ok && d.success) {
+        form.reset();
+        status.dataset.kind = 'ok';
+        status.textContent = 'Thank you. Your message has been received, and you will get a reply soon.';
+      } else {
+        const f = d.field && form.querySelector<HTMLInputElement>(`[name="${d.field}"]`);
+        if (f) { f.setAttribute('aria-invalid', 'true'); document.getElementById(`${f.id}-err`)!.textContent = d.message ?? ''; f.focus(); }
+        status.dataset.kind = 'bad';
+        status.textContent = d.message ?? 'Your message did not send. Please try again, or call +91 98207 69466.';
+      }
+    } catch {
+      status.dataset.kind = 'bad';
+      status.textContent = 'You seem to be offline. Please try again, or call +91 98207 69466.';
+    }
+    button.disabled = false;
+  });
+</script>

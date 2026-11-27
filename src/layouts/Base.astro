@@ -1,0 +1,98 @@
+---
+import '@fontsource-variable/inter-tight';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '../styles/accessibility.css';
+import '../styles/site.css';
+import '../styles/pages.css';
+import '../styles/phead.css';
+import '../styles/motion.css';
+import A11yWidget from '../components/A11yWidget.astro';
+import { DOCS, NAV, SITE, SOCIAL, split } from '../config/site';
+
+interface Props { title: string; description: string; noindex?: boolean }
+const { title, description, noindex = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const here = (href: string) => (path === href || path.startsWith(href + '/') ? 'page' : undefined);
+const PAGES = [{ href: '/articles', label: 'Articles' }, { href: '/gallery', label: 'Gallery' }, { href: '/contact', label: 'Connect' }, { href: '/accessibility', label: 'Accessibility' }, { href: '/sitemap', label: 'Sitemap' }];
+const url = new URL(path, Astro.site).href;
+const ld = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Person', name: SITE.name, jobTitle: SITE.role, url: new URL('/', Astro.site).href,
+  telephone: '+91' + SITE.phone, email: SITE.email, sameAs: SOCIAL.map((s) => s.href),
+}).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+  <meta name="theme-color" content="#121212" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={url} />
+  <meta property="og:locale" content="en_IN" />
+  <link rel="icon" href="/favicon.png" type="image/png" />
+  <script is:inline type="application/ld+json" set:html={ld}></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-to-main">Skip to main content</a>
+  <A11yWidget />
+  <header class="bar">
+    <a class="bar__mark" href="/">Kedar&nbsp;Oak<span>/RA</span></a>
+    <nav class="bar__nav" aria-label="Main">
+      <ul>
+        {NAV.map((n) => <li><a href={n.href} aria-current={here(n.href)}>{n.label}</a></li>)}
+        <li class="drop">
+          <button type="button" aria-expanded="false" aria-controls="docs-menu"><span class="wide-only">Compliance</span><span class="narrow-only">Menu</span></button>
+          <ul id="docs-menu" hidden>
+            {NAV.map((n) => <li class="narrow-only"><a href={n.href} aria-current={here(n.href)}>{n.label}</a></li>)}
+            <li class="narrow-only drop__head" aria-hidden="true">Compliance</li>
+            {DOCS.map((d) => <li><a href={d.href} target="_blank" rel="noopener">{d.label}<span class="sr-only"> (PDF, opens in a new tab)</span></a></li>)}
+          </ul>
+        </li>
+      </ul>
+      <a class="btn btn--blue" href="/contact">Connect</a>
+    </nav>
+  </header>
+  <main id="main-content"><slot /></main>
+  <a class="side-tab" href="/contact">Connect</a>
+  <footer class="foot">
+    <div class="foot__top">
+      <p class="foot__big">Kedar D. Oak</p>
+      <div class="foot__cols">
+        <div>
+          <h2 class="label">Reach</h2>
+          <ul>
+            <li><a href={`tel:+91${SITE.phone}`}>+91 {split(SITE.phone)}</a></li>
+            <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="label">Pages</h2>
+          <ul>{PAGES.map((p) => <li><a href={p.href}>{p.label}</a></li>)}</ul>
+        </div>
+        <div>
+          <h2 class="label">Compliance</h2>
+          <ul>{DOCS.map((d) => <li><a href={d.href} target="_blank" rel="noopener">{d.label}<span class="sr-only"> (PDF, opens in a new tab)</span></a></li>)}</ul>
+        </div>
+        <div>
+          <h2 class="label">Follow</h2>
+          <ul>{SOCIAL.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}</ul>
+        </div>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p>{SITE.role} · SEBI Reg. No. {SITE.reg}</p>
+      <p>Investments in the securities market are subject to market risks. Read all the related documents carefully before investing. Registration granted by SEBI and certification from NISM in no way guarantee performance of the intermediary or provide any assurance of returns to investors.</p>
+      <p>Copyright &copy; {new Date().getFullYear()} Kesar Securities. Designed and Developed by MuseOne · Last updated: {SITE.updated}</p>
+    </div>
+  </footer>
+  <script is:inline src="/assets/js/accessibility.js" defer></script>
+  <script>import '../lib/motion';</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+*.zip
+.playwright-mcp/
+# original site: holds a live API key and admin password, never commit
+/files/
+deploy/kedar-site/
