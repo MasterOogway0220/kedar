@@ -64,12 +64,35 @@ const fromSeed = (): Article[] =>
 export const imageUrl = (p: string): string =>
   p.startsWith("/") ? p : "/" + p;
 
+/** The database is the source; if it cannot answer, the built-in copy keeps the pages up. */
+async function orSeed<T>(
+  what: string,
+  fromDb: () => Promise<T>,
+  fallback: () => T,
+): Promise<T> {
+  try {
+    return await fromDb();
+  } catch (e) {
+    console.error(
+      `articles: database unavailable for ${what}, showing the built-in copy`,
+      (e as { code?: string }).code ?? (e as Error).name,
+    ); // never the message: it can hold connection details
+    return fallback();
+  }
+}
+
 export async function listArticles(
   db: Db | null,
 ): Promise<Omit<Article, "content">[]> {
-  if (!db) return fromSeed().map(({ content: _c, ...a }) => a);
-  return db.q<Omit<Article, "content">>(
-    "SELECT id, title, author, image, excerpt, DATE_FORMAT(date, '%Y-%m-%d') AS date FROM articles WHERE deleted_at IS NULL ORDER BY date DESC, num DESC",
+  const seedList = () => fromSeed().map(({ content: _c, ...a }) => a);
+  if (!db) return seedList();
+  return orSeed(
+    "the list",
+    () =>
+      db.q<Omit<Article, "content">>(
+        "SELECT id, title, author, image, excerpt, DATE_FORMAT(date, '%Y-%m-%d') AS date FROM articles WHERE deleted_at IS NULL ORDER BY date DESC, num DESC",
+      ),
+    seedList,
   );
 }
 
@@ -78,14 +101,20 @@ export async function getArticle(
   id: string,
 ): Promise<Article | undefined> {
   if (!/^[\w-]{1,24}$/.test(id)) return undefined;
+  const seedOne = () => fromSeed().find((x) => x.id === id);
   const a = db
-    ? (
-        await db.q<Article>(
-          "SELECT id, title, author, image, excerpt, content, DATE_FORMAT(date, '%Y-%m-%d') AS date FROM articles WHERE id = ? AND deleted_at IS NULL",
-          [id],
-        )
-      )[0]
-    : fromSeed().find((x) => x.id === id);
+    ? await orSeed(
+        "an article",
+        async () =>
+          (
+            await db.q<Article>(
+              "SELECT id, title, author, image, excerpt, content, DATE_FORMAT(date, '%Y-%m-%d') AS date FROM articles WHERE id = ? AND deleted_at IS NULL",
+              [id],
+            )
+          )[0],
+        seedOne,
+      )
+    : seedOne();
   return a && { ...a, content: clean(a.content) };
 }
 

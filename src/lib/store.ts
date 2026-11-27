@@ -9,6 +9,8 @@ import {
 } from "astro:env/server";
 import type { Db } from "./admin";
 import { connect } from "./db";
+import { port, tls } from "./settings";
+export { port } from "./settings";
 
 let db: Db | null | undefined;
 export function store(): Db | null {
@@ -17,11 +19,11 @@ export function store(): Db | null {
       DB_HOST && DB_NAME && DB_USER && DB_PASS
         ? connect({
             host: DB_HOST,
-            port: DB_PORT,
+            port: port(DB_PORT, 3306, "DB_PORT"),
             name: DB_NAME,
             user: DB_USER,
             pass: DB_PASS,
-            tls: DB_TLS,
+            tls: tls(DB_TLS),
           })
         : null;
   return db;

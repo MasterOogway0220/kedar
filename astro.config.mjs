@@ -33,11 +33,7 @@ export default defineConfig({
         access: "secret",
         optional: true,
       }),
-      DB_PORT: envField.number({
-        context: "server",
-        access: "secret",
-        default: 3306,
-      }),
+      DB_PORT: envField.string({ context: "server", access: "secret", optional: true }), // read as text and checked in store.ts: a bad value must not stop every page
       DB_NAME: envField.string({
         context: "server",
         access: "secret",
@@ -53,12 +49,7 @@ export default defineConfig({
         access: "secret",
         optional: true,
       }),
-      DB_TLS: envField.enum({
-        context: "server",
-        access: "secret",
-        values: ["verify", "encrypt", "off"],
-        default: "off",
-      }),
+      DB_TLS: envField.string({ context: "server", access: "secret", optional: true }),
       SETUP_CODE: envField.string({
         context: "server",
         access: "secret",
@@ -69,11 +60,7 @@ export default defineConfig({
         access: "secret",
         default: "smtp.hostinger.com",
       }),
-      SMTP_PORT: envField.number({
-        context: "server",
-        access: "secret",
-        default: 465,
-      }),
+      SMTP_PORT: envField.string({ context: "server", access: "secret", optional: true }),
       SMTP_USER: envField.string({
         context: "server",
         access: "secret",

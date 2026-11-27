@@ -9,7 +9,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "start": "node server.js",
-    "test": "node --test src/lib/admin.test.ts",
+    "test": "node --test src/lib/admin.test.ts src/lib/settings.test.ts",
     "verify": "astro check && astro build && npm test",
     "package": "npm run verify && node deploy/make-zip.mjs"
   },

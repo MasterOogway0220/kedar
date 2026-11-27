@@ -3,7 +3,7 @@ import { CONTACT_TO, SMTP_HOST, SMTP_PASS, SMTP_PORT, SMTP_USER } from 'astro:en
 import { contactAllowed, saveMessage } from '../../lib/admin';
 import { json, sendContact } from '../../lib/contact';
 import { sendMail } from '../../lib/mail';
-import { store } from '../../lib/store';
+import { port, store } from '../../lib/store';
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request, url, clientAddress }) => {
@@ -20,6 +20,6 @@ export const POST: APIRoute = async ({ request, url, clientAddress }) => {
   return json(await sendContact(data, {
     allow: db ? () => contactAllowed(db, clientAddress) : undefined,
     save: db ? (d) => saveMessage(db, d) : undefined,
-    mail: user && pass ? (d) => sendMail(d, { host: SMTP_HOST, port: SMTP_PORT, user, pass, to: CONTACT_TO }) : undefined,
+    mail: user && pass ? (d) => sendMail(d, { host: SMTP_HOST, port: port(SMTP_PORT, 465, 'SMTP_PORT'), user, pass, to: CONTACT_TO }) : undefined,
   }));
 };
